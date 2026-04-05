@@ -1,42 +1,43 @@
 import os
 import json
 
+SUPPORTED_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.webp', '.gif'}
+
 def generate_json(directory):
     products = []
 
-    for product_id in os.listdir(directory):
+    for product_id in sorted(os.listdir(directory)):
         product_path = os.path.join(directory, product_id)
-        
-        # Only consider directories
-        if os.path.isdir(product_path):
-            gallery = []
-            for i in range(1, 5):  # Assuming 4 images per product
-                image_file = f"{i}.jpg"
-                image_path = os.path.join(product_path, image_file)
-                
-                if os.path.exists(image_path):
-                    gallery.append({
-                        "image": f"/products/{product_id}/{image_file}",
-                        "alt": "Product Image" if product_id != "default" else "Image coming soon"
-                    })
 
-            product = {
-                "productId": product_id,
-                "gallery": gallery
+        if not os.path.isdir(product_path):
+            continue
+
+        image_files = sorted([
+            f for f in os.listdir(product_path)
+            if os.path.splitext(f)[1].lower() in SUPPORTED_EXTENSIONS
+        ])
+
+        gallery = [
+            {
+                "image": f"/products/{product_id}/{image_file}",
+                "alt": "Image coming soon" if product_id == "default" else "Product Image"
             }
-            products.append(product)
+            for image_file in image_files
+        ]
+
+        products.append({"productId": product_id, "gallery": gallery})
 
     return products
 
 
-# Define the directory where your products are stored
-directory = "../../static/products"
+# Paths are relative to this script's location so it works from any working directory
+script_dir = os.path.dirname(os.path.abspath(__file__))
+directory = os.path.join(script_dir, '../../static/products')
+output_file = os.path.join(script_dir, 'product_images.json')
 
-# Generate the JSON structure
 product_data = generate_json(directory)
 
-# Save the JSON to a file
-with open("product_images.json", "w") as json_file:
+with open(output_file, "w") as json_file:
     json.dump(product_data, json_file, indent=2)
 
-print("JSON file created successfully.")
+print("product_images.json created successfully.")

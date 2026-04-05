@@ -52,7 +52,8 @@ const ProductPage = (props) => {
     crumbs.push({label: inventory[productId].name});
   }
 
-  var productImages = fetchProductImages(productId ? productId : "default");
+  const imageKey = inventory[productId]?.metadata?.slug || productId;
+  var productImages = fetchProductImages(imageKey ? imageKey : "default");
 
   // If there were no images, substitute the default image.
   if (!productImages) {
